@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .auth-container {
+            max-width: 400px;
+            margin: 50px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .main-app {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .app-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .user-info {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .app-body {
+            padding: 30px;
+        }
+
+        .task-form {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px dashed #e0e6ff;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e6ff;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            margin-left: 10px;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            background: #e0e6ff;
+            color: #667eea;
+            border: 2px solid #e0e6ff;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tasks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .task-column {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 400px;
+        }
+
+        .task-column h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .task-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .task-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .task-card.in-progress {
+            border-left-color: #ffc107;
+        }
+
+        .task-card.done {
+            border-left-color: #28a745;
+            opacity: 0.8;
+        }
+
+        .task-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .task-description {
+            color: #666;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 15px;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .task-actions .btn {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-todo {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-in-progress {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-done {
+            background: #e8f5e8;
+            color: #388e3c;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: #f8f9ff;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .auth-tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .auth-tab:first-child {
+            border-radius: 10px 0 0 10px;
+        }
+
+        .auth-tab:last-child {
+            border-radius: 0 10px 10px 0;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .tasks-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters {
+                justify-content: center;
+            }
+            
+            .user-info {
+                position: static;
+                justify-content: center;
+                margin-top: 15px;
+            }
+            
+            .app-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Container -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-tabs">
+            <button class="auth-tab active" onclick="switchAuthTab('login')">Đăng nhập</button>
+            <button class="auth-tab" onclick="switchAuthTab('register')">Đăng ký</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginForm">
+            <h2 style="text-align: center; margin-bottom: 30px; color: #333;">Chào mừng trở lại!</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Tên đăng nhập:</label>
+                    <input type="text" class="form-control" id="loginUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu:</label>
+                    <input type="password" class="form-control" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Đăng nhập</button>
+            </form>
+        </div>
+
+        <!-- Register Form -->
+        <div id="registerForm" style="display: none;">
+            <h2 style="text-align: center; margin-bottom: 30px; color: #333;">Tạo tài khoản mới</h2>
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>Tên đăng nhập:</label>
+                    <input type="text" class="form-control" id="registerUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu:</label>
+                    <input type="password" class="form-control" id="registerPassword" required>
+                </div>
+                <div class="form-group">
+                    <label>Vai trò:</label>
+                    <select class="form-control" id="registerRole">
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Đăng ký</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="container">
+        <div class="main-app" id="mainApp">
+            <div class="app-header">
+                <h1>📝 My To-Do App</h1>
+                <p>Quản lý công việc hiệu quả</p>
+                <div class="user-info">
+                    <span id="welcomeUser">Xin chào!</span>
+                    <button class="logout-btn" onclick="handleLogout()">Đăng xuất</button>
+                </div>
+            </div>
+
+            <div class="app-body">
+                <!-- Task Form -->
+                <div class="task-form">
+                    <h3 style="margin-bottom: 20px; color: #333;">➕ Thêm task mới</h3>
+                    <form onsubmit="handleAddTask(event)">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label>Tiêu đề task:</label>
+                                <input type="text" class="form-control" id="taskTitle" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Ngày hết hạn:</label>
+                                <input type="date" class="form-control" id="taskDueDate">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Mô tả:</label>
+                            <textarea class="form-control" id="taskDescription" rows="3" placeholder="Mô tả chi tiết task..."></textarea>
+                        </div>
+                        <button type="submit" class="btn">Thêm Task</button>
+                        <button type="button" class="btn btn-secondary" onclick="clearForm()">Xóa form</button>
+                    </form>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters">
+                    <button class="filter-btn active" onclick="filterTasks('all')">Tất cả</button>
+                    <button class="filter-btn" onclick="filterTasks('todo')">To-Do</button>
+                    <button class="filter-btn" onclick="filterTasks('in-progress')">Đang làm</button>
+                    <button class="filter-btn" onclick="filterTasks('done')">Hoàn thành</button>
+                </div>
+
+                <!-- Tasks Grid -->
+                <div class="tasks-grid">
+                    <div class="task-column">
+                        <h3>📋 To-Do</h3>
+                        <div id="todoTasks"></div>
+                    </div>
+                    <div class="task-column">
+                        <h3>⚡ Đang làm</h3>
+                        <div id="inProgressTasks"></div>
+                    </div>
+                    <div class="task-column">
+                        <h3>✅ Hoàn thành</h3>
+                        <div id="doneTasks"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p style="margin-top: 15px;">Đang xử lý...</p>
+    </div>
+
+    <script>
+        // API Base URL - Thay đổi theo server của bạn
+        const API_BASE = 'http://localhost:3000';
+        
+        // Global variables
+        let authToken = null;
+        let currentUser = null;
+        let tasks = [];
+        let currentFilter = 'all';
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthToken();
+        });
+
+        // Check if user is already logged in
+        function checkAuthToken() {
+            const token = localStorage.getItem('authToken');
+            const user = localStorage.getItem('currentUser');
+            
+            if (token && user) {
+                authToken = token;
+                currentUser = JSON.parse(user);
+                showMainApp();
+                loadTasks();
+            }
+        }
+
+        // Switch between login and register forms
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const tabs = document.querySelectorAll('.auth-tab');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'login') {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                tabs[0].classList.add('active');
+            } else {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                tabs[1].classList.add('active');
+            }
+        }
+
+        // Handle login
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            showLoading(true);
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    authToken = data.token;
+                    currentUser = data.user;
+                    
+                    localStorage.setItem('authToken', authToken);
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    
+                    showAlert('Đăng nhập thành công!', 'success');
+                    setTimeout(() => {
+                        showMainApp();
+                        loadTasks();
+                    }, 1000);
+                } else {
+                    showAlert(data.message || 'Đăng nhập thất bại!', 'error');
+                }
+            } catch (error) {
+                showAlert('Lỗi kết nối server!', 'error');
+                console.error('Login error:', error);
+            }
+            
+            showLoading(false);
+        }
+
+        // Handle register
+        async function handleRegister(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('registerUsername').value;
+            const password = document.getElementById('registerPassword').value;
+            const role = document.getElementById('registerRole').value;
+            
+            showLoading(true);
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password, role })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAlert('Đăng ký thành công! Hãy đăng nhập.', 'success');
+                    setTimeout(() => {
+                        switchAuthTab('login');
+                        document.getElementById('loginUsername').value = username;
+                    }, 1500);
+                } else {
+                    showAlert(data.message || 'Đăng ký thất bại!', 'error');
+                }
+            } catch (error) {
+                showAlert('Lỗi kết nối server!', 'error');
+                console.error('Register error:', error);
+            }
+            
+            showLoading(false);
+        }
+
+        // Show main app
+        function showMainApp() {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            document.getElementById('welcomeUser').textContent = `Xin chào, ${currentUser.username}!`;
+        }
+
+        // Handle logout
+        function handleLogout() {
+            authToken = null;
+            currentUser = null;
+            tasks = [];
+            
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+            
+            document.getElementById('authContainer').style.display = 'block';
+            document.getElementById('mainApp').style.display = 'none';
+            
+            // Clear forms
+            document.getElementById('loginForm').reset();
+            clearForm();
+            
+            showAlert('Đã đăng xuất!', 'success');
+        }
+
+        // Load tasks from API
+        async function loadTasks() {
+            if (!authToken) return;
+            
+            showLoading(true);
+            
+            try {
+                const response = await fetch(`${API_BASE}/tasks`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    tasks = await response.json();
+                    renderTasks();
+                } else {
+                    showAlert('Không thể tải tasks!', 'error');
+                }
+            } catch (error) {
+                showAlert('Lỗi kết nối server!', 'error');
+                console.error('Load tasks error:', error);
+            }
+            
+            showLoading(false);
+        }
+
+        // Add new task
+        async function handleAddTask(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById('taskTitle').value;
+            const description = document.getElementById('taskDescription').value;
+            const dueDate = document.getElementById('taskDueDate').value;
+            
+            showLoading(true);
+            
+            try {
+                const response = await fetch(`${API_BASE}/tasks`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        title,
+                        description,
+                        dueDate: dueDate || null
+                    })
+                });
+                
+                if (response.ok) {
+                    const newTask = await response.json();
+                    tasks.push(newTask);
+                    renderTasks();
+                    clearForm();
+                    showAlert('Đã thêm task mới!', 'success');
+                } else {
+                    showAlert('Không thể thêm task!', 'error');
+                }
+            } catch (error) {
+                showAlert('Lỗi kết nối server!', 'error');
+                console.error('Add task error:', error);
+            }
+            
+            showLoading(false);
+        }
+
+        // Update task status
+        async function updateTaskStatus(taskId, newStatus) {
+            showLoading(true);
+            
+            try {
+                // Simulate API call since you don't have update endpoint yet
+                const taskIndex = tasks.findIndex(t => t._id === taskId);
+                if (taskIndex !== -1) {
+                    tasks[taskIndex].status = newStatus;
+                    renderTasks();
+                    showAlert('Đã cập nhật trạng thái!', 'success');
+                }
+            } catch (error) {
+                showAlert('Lỗi cập nhật task!', 'error');
+                console.error('Update task error:', error);
+            }
+            
+            showLoading(false);
+        }
+
+        // Delete task
+        async function deleteTask(taskId) {
+            if (!confirm('Bạn có chắc muốn xóa task này?')) return;
+            
+            showLoading(true);
+            
+            try {
+                // Simulate API call since you don't have delete endpoint yet
+                tasks = tasks.filter(t => t._id !== taskId);
+                renderTasks();
+                showAlert('Đã xóa task!', 'success');
+            } catch (error) {
+                showAlert('Lỗi xóa task!', 'error');
+                console.error('Delete task error:', error);
+            }
+            
+            showLoading(false);
+        }
+
+        // Render tasks
+        function renderTasks() {
+            const todoContainer = document.getElementById('todoTasks');
+            const inProgressContainer = document.getElementById('inProgressTasks');
+            const doneContainer = document.getElementById('doneTasks');
+            
+            // Clear containers
+            todoContainer.innerHTML = '';
+            inProgressContainer.innerHTML = '';
+            doneContainer.innerHTML = '';
+            
+            const filteredTasks = currentFilter === 'all' ? tasks : tasks.filter(t => t.status === currentFilter);
+            
+            if (filteredTasks.length === 0) {
+                todoContainer.innerHTML = '<div class="empty-state">Chưa có task nào</div>';
+                return;
+            }
+            
+            filteredTasks.forEach(task => {
+                const taskCard = createTaskCard(task);
+                
+                switch(task.status) {
+                    case 'todo':
+                        todoContainer.appendChild(taskCard);
+                        break;
+                    case 'in-progress':
+                        inProgressContainer.appendChild(taskCard);
+                        break;
+                    case 'done':
+                        doneContainer.appendChild(taskCard);
+                        break;
+                }
+            });
+            
+            // Add empty state if no tasks in a column
+            if (!todoContainer.children.length) {
+                todoContainer.innerHTML = '<div class="empty-state">Không có task</div>';
+            }
+            if (!inProgressContainer.children.length) {
+                inProgressContainer.innerHTML = '<div class="empty-state">Không có task</div>';
+            }
+            if (!doneContainer.children.length) {
+                doneContainer.innerHTML = '<div class="empty-state">Không có task</div>';
+            }
+        }
+
+        // Create task card element
+        function createTaskCard(task) {
+            const card = document.createElement('div');
+            card.className = `task-card ${task.status}`;
+            
+            const dueDate = task.dueDate ? new Date(task.dueDate).toLocaleDateString('vi-VN') : 'Không có';
+            const statusText = {
+                'todo': 'To-Do',
+                'in-progress': 'Đang làm', 
+                'done': 'Hoàn thành'
+            };
+            
+            card.innerHTML = `
+                <div class="task-title">${task.title}</div>
+                <div class="task-description">${task.description || 'Không có mô tả'}</div>
+                <div class="task-meta">
+                    <span class="status-badge status-${task.status}">${statusText[task.status]}</span>
+                    <span>📅 ${dueDate}</span>
+                </div>
+                <div class="task-actions">
+                    ${task.status !== 'in-progress' ? `<button class="btn" onclick="updateTaskStatus('${task._id}', 'in-progress')">▶️ Bắt đầu</button>` : ''}
+                    ${task.status !== 'done' ? `<button class="btn btn-success" onclick="updateTaskStatus('${task._id}', 'done')">✅ Hoàn thành</button>` : ''}
+                    ${task.status !== 'todo' ? `<button class="btn btn-secondary" onclick="updateTaskStatus('${task._id}', 'todo')">🔄 Reset</button>` : ''}
+                    <button class="btn btn-danger" onclick="deleteTask('${task._id}')">🗑️ Xóa</button>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // Filter tasks
+        function filterTasks(filter) {
+            currentFilter = filter;
+            
+            // Update filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            renderTasks();
+        }
+
+        // Clear form
+        function clearForm() {
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDescription').value = '';
+            document.getElementById('taskDueDate').value = '';
+        }
+
+        // Show loading
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            // Remove existing alerts
+            const existingAlert = document.querySelector('.alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            const container = document.getElementById('authContainer').style.display !== 'none' 
+                ? document.getElementById('authContainer')
+                : document.querySelector('.app-body');
+            
+            container.insertBefore(alert, container.firstChild);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.remove();
+                }
+            }, 3000);
+        }
+
+        // Generate sample data for demo
+        function generateSampleTasks() {
+            tasks = [
+                {
+                    _id: '1',
+                    title: 'Hoàn thành báo cáo tháng',
+                    description: 'Tổng hợp số liệu và viết báo cáo tháng 8',
+                    status: 'todo',
+                    dueDate: '2025-09-05',
+                    userId: currentUser.id
+                },
+                {
+                    _id: '2',
+                    title: 'Review code pull request',
+                    description: 'Kiểm tra và review code của team member',
+                    status: 'in-progress',
+                    dueDate: '2025-09-01',
+                    userId: currentUser.id
+                },
+                {
+                    _id: '3',
+                    title: 'Họp team weekly',
+                    description: 'Họp review tiến độ tuần và lên plan tuần sau',
+                    status: 'done',
+                    dueDate: '2025-08-30',
+                    userId: currentUser.id
+                }
+            ];
+            renderTasks();
+        }
+
+        // Demo mode - uncomment to test without backend
+        // function handleLogin(event) {
+        //     event.preventDefault();
+        //     currentUser = { id: '123', username: 'demo_user', role: 'user' };
+        //     authToken = 'demo_token';
+        //     showMainApp();
+        //     generateSampleTasks();
+        //     showAlert('Đăng nhập thành công!', 'success');
+        // }
+    </script>
+</body>
+</html>
